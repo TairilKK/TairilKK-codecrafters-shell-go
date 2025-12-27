@@ -12,6 +12,7 @@ var commands = make(map[string]func(string))
 func register_commands() {
 	commands["exit"] = exit
 	commands["echo"] = echo
+	commands["type"] = type_command
 }
 
 func main() {
@@ -54,4 +55,13 @@ func exit(_ string) {
 
 func echo(args string) {
 	fmt.Println(args)
+}
+
+func type_command(args string) {
+	_, found := commands[args]
+	if found {
+		fmt.Println(args + " is a shell builtin")
+	} else {
+		fmt.Println(args + ": not found")
+	}
 }
