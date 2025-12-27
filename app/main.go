@@ -11,6 +11,7 @@ var commands = make(map[string]func(string))
 
 func register_commands() {
 	commands["exit"] = exit
+	commands["echo"] = echo
 }
 
 func main() {
@@ -33,14 +34,24 @@ func read(reader *bufio.Reader) string {
 }
 
 func eval(inp string) {
-	cmd, error := commands[inp]
+	command, args, found := strings.Cut(inp, " ")
+	if !found {
+		command = inp
+		args = ""
+	}
+
+	cmd, error := commands[command]
 	if error {
-		cmd(inp)
+		cmd(args)
 		return
 	}
-	fmt.Println(inp + ": command not found")
+	fmt.Println(command + ": command not found")
 }
 
 func exit(_ string) {
 	os.Exit(0)
+}
+
+func echo(args string) {
+	fmt.Println(args)
 }
