@@ -9,5 +9,5 @@ func RegisterCommands() {
 	Builtins["echo"] = Echo
 	Builtins["type"] = TypeCommand
 	Builtins["pwd"] = Pwd
-
+	Builtins["cd"] = Cd
 }
