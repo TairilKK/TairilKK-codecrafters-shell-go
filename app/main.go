@@ -61,7 +61,55 @@ func type_command(args string) {
 	_, found := commands[args]
 	if found {
 		fmt.Println(args + " is a shell builtin")
-	} else {
-		fmt.Println(args + ": not found")
+		return
 	}
+
+	path, found := is_executable(args)
+	if found {
+		fmt.Println(args + " is " + path)
+		return
+	}
+
+	fmt.Println(args + ": not found")
+}
+
+const PATH_SEPARATOR = ":"
+
+func is_executable(command string) (string, bool) {
+	paths := strings.Split(os.Getenv("PATH"), PATH_SEPARATOR)
+
+	for i := range len(paths) {
+		path := paths[i]
+
+		entries, error := os.ReadDir(path)
+		if error != nil {
+			continue
+		}
+
+		for j := range len(entries) {
+			entry := entries[j]
+			if entry.IsDir() {
+				continue
+			}
+
+			file_info, error := entry.Info()
+
+			if error != nil {
+				continue
+			}
+
+			if file_info.Name() == command {
+				mode := file_info.Mode()
+				perm := mode.Perm()
+
+				if perm&0111 != 0 {
+					return path + "/" + command, true
+				}
+			}
+
+		}
+
+	}
+
+	return "", false
 }
