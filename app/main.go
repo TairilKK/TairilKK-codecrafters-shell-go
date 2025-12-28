@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"os/exec"
 	"strings"
 )
 
@@ -46,7 +47,22 @@ func eval(inp string) {
 		cmd(args)
 		return
 	}
-	fmt.Println(command + ": command not found")
+
+	if !try_run_program(command, args) {
+		fmt.Println(command + ": command not found")
+	}
+}
+
+func try_run_program(command string, args string) bool {
+	parts := strings.Split(args, " ")
+	cmd := exec.Command(command, parts...)
+	output, error := cmd.CombinedOutput()
+	if error != nil {
+		return false
+	}
+
+	fmt.Print(string(output))
+	return true
 }
 
 func exit(_ string) {
